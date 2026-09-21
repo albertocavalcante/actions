@@ -59,6 +59,31 @@ on:
         type: number
         default: 15
 
+      private-modules:
+        description: |
+          Comma-separated repositories in this owner's namespace that the build
+          must fetch as private Go modules (e.g. "atlassian-go,bitbucket-go").
+
+          Leave empty for a public dependency closure. When set, the caller must
+          also supply app-id and the app-private-key secret: the runner has no
+          credential otherwise, and `go build` fails with "could not read
+          Username for https://github.com: terminal prompts disabled" rather
+          than anything that names the real problem.
+        required: false
+        type: string
+        default: ""
+
+      app-id:
+        description: "GitHub App id used to mint the private-module token (not a secret)"
+        required: false
+        type: string
+        default: ""
+
+    secrets:
+      app-private-key:
+        description: "Private key for app-id. Required when private-modules is set."
+        required: false
+
 jobs:
   setup:
     runs-on: ubuntu-24.04
@@ -120,6 +145,34 @@ jobs:
         with:
           fetch-depth: 1
           persist-credentials: false
+
+      # Both steps are skipped entirely for a public dependency closure, so
+      # existing callers are unaffected.
+      - name: Private module token
+        id: private-modules
+        if: inputs.private-modules != ''
+        uses: actions/create-github-app-token@29824e69f54612133e76f7eaac726eef6c875baf # v2.2.1
+        with:
+          app-id: ${{ inputs.app-id }}
+          private-key: ${{ secrets.app-private-key }}
+          owner: ${{ github.repository_owner }}
+          repositories: ${{ inputs.private-modules }}
+          permission-contents: read
+
+      # Must precede any go command that resolves modules. GOPRIVATE also keeps
+      # these paths off the public proxy and checksum database, neither of which
+      # can see a private repository.
+      - name: Private module access
+        if: inputs.private-modules != ''
+        env:
+          TOKEN: ${{ steps.private-modules.outputs.token }}
+          OWNER: ${{ github.repository_owner }}
+        shell: bash
+        run: |
+          echo "GOPRIVATE=github.com/${OWNER}/*" >> "$GITHUB_ENV"
+          git config --global \
+            url."https://x-access-token:${TOKEN}@github.com/${OWNER}/".insteadOf \
+            "https://github.com/${OWNER}/"
 
       - name: Setup Go
         uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
