@@ -70,7 +70,7 @@ jobs:
           PLATFORM_CONFIG["darwin-arm64"]='{"os":"macos-15","name":"darwin-arm64","target":"aarch64-apple-darwin","cross":false}'
           PLATFORM_CONFIG["darwin-amd64"]='{"os":"macos-15","name":"darwin-amd64","target":"x86_64-apple-darwin","cross":true}'
           PLATFORM_CONFIG["windows-amd64"]='{"os":"windows-2022","name":"windows-amd64","target":"x86_64-pc-windows-msvc","cross":false,"ext":".exe"}'
-          
+
           # Build matrix from requested platforms
           MATRIX="["
           FIRST=true
@@ -88,7 +88,7 @@ jobs:
             fi
           done
           MATRIX+="]"
-          
+
           echo "matrix={"include":$MATRIX}" >> "$GITHUB_OUTPUT"
           echo "Generated matrix: $MATRIX"
 

@@ -111,13 +111,13 @@ runs:
       run: |
         DEB_NAME="${BINARY_NAME}_${VERSION}_${ARCH}.deb"
         OUTPUT_PATH="${OUTPUT_DIR}/${DEB_NAME}"
-        
+
         mkdir -p "$OUTPUT_DIR"
         dpkg-deb --build pkg "$OUTPUT_PATH"
-        
+
         SHA256=$(sha256sum "$OUTPUT_PATH" | awk '{print $1}')
         echo "$SHA256  $DEB_NAME" > "${OUTPUT_PATH}.sha256"
-        
+
         echo "deb-file=$OUTPUT_PATH" >> "$GITHUB_OUTPUT"
         echo "deb-name=$DEB_NAME" >> "$GITHUB_OUTPUT"
         echo "sha256=$SHA256" >> "$GITHUB_OUTPUT"
