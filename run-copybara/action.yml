@@ -85,10 +85,13 @@ runs:
     - name: Validate inputs
       shell: bash
       run: |
-        if [[ -z "${{ inputs.git-token }}" && -z "${{ inputs.ssh-key }}" ]]; then
+        if [[ -z "${INPUTS_GIT_TOKEN}" && -z "${INPUTS_SSH_KEY}" ]]; then
           echo "::error::Either git-token or ssh-key must be provided"
           exit 1
         fi
+      env:
+        INPUTS_GIT_TOKEN: ${{ inputs.git-token }}
+        INPUTS_SSH_KEY: ${{ inputs.ssh-key }}
 
     - name: Set up Java
       uses: actions/setup-java@7a6d8a8234af8eb26422e24e3006232cccaa061b # v4.6.0
@@ -107,10 +110,12 @@ runs:
       if: steps.cache.outputs.cache-hit != 'true'
       shell: bash
       run: |
-        echo "::group::Downloading Copybara v${{ inputs.version }}"
+        echo "::group::Downloading Copybara v${INPUTS_VERSION}"
         curl -fsSL -o /tmp/copybara_deploy.jar \
-          "https://github.com/google/copybara/releases/download/v${{ inputs.version }}/copybara_deploy.jar"
+          "https://github.com/google/copybara/releases/download/v${INPUTS_VERSION}/copybara_deploy.jar"
         echo "::endgroup::"
+      env:
+        INPUTS_VERSION: ${{ inputs.version }}
 
     - name: Set up outputs
       id: setup
@@ -121,21 +126,29 @@ runs:
       if: inputs.git-token != ''
       shell: bash
       run: |
-        git config --global user.name "${{ inputs.git-user-name }}"
-        git config --global user.email "${{ inputs.git-user-email }}"
+        git config --global user.name "${INPUTS_GIT_USER_NAME}"
+        git config --global user.email "${INPUTS_GIT_USER_EMAIL}"
         git config --global credential.helper store
-        echo "https://x-access-token:${{ inputs.git-token }}@github.com" > ~/.git-credentials
+        echo "https://x-access-token:${INPUTS_GIT_TOKEN}@github.com" > ~/.git-credentials
+      env:
+        INPUTS_GIT_USER_NAME: ${{ inputs.git-user-name }}
+        INPUTS_GIT_USER_EMAIL: ${{ inputs.git-user-email }}
+        INPUTS_GIT_TOKEN: ${{ inputs.git-token }}
 
     - name: Configure Git (SSH auth)
       if: inputs.ssh-key != ''
       shell: bash
       run: |
-        git config --global user.name "${{ inputs.git-user-name }}"
-        git config --global user.email "${{ inputs.git-user-email }}"
+        git config --global user.name "${INPUTS_GIT_USER_NAME}"
+        git config --global user.email "${INPUTS_GIT_USER_EMAIL}"
         mkdir -p ~/.ssh
-        echo "${{ inputs.ssh-key }}" > ~/.ssh/id_ed25519
+        echo "${INPUTS_SSH_KEY}" > ~/.ssh/id_ed25519
         chmod 600 ~/.ssh/id_ed25519
         ssh-keyscan github.com >> ~/.ssh/known_hosts 2>/dev/null
+      env:
+        INPUTS_GIT_USER_NAME: ${{ inputs.git-user-name }}
+        INPUTS_GIT_USER_EMAIL: ${{ inputs.git-user-email }}
+        INPUTS_SSH_KEY: ${{ inputs.ssh-key }}
 
     - name: Build Copybara arguments
       id: args
@@ -144,34 +157,41 @@ runs:
         ARGS=""
 
         # Destination URL override
-        if [[ -n "${{ inputs.destination-url }}" ]]; then
-          ARGS="$ARGS --git-destination-url=${{ inputs.destination-url }}"
+        if [[ -n "${INPUTS_DESTINATION_URL}" ]]; then
+          ARGS="$ARGS --git-destination-url=${INPUTS_DESTINATION_URL}"
         fi
 
         # Flags
-        if [[ "${{ inputs.init-history }}" == "true" ]]; then
+        if [[ "${INPUTS_INIT_HISTORY}" == "true" ]]; then
           ARGS="$ARGS --init-history"
         fi
 
-        if [[ -n "${{ inputs.last-rev }}" ]]; then
-          ARGS="$ARGS --last-rev ${{ inputs.last-rev }}"
+        if [[ -n "${INPUTS_LAST_REV}" ]]; then
+          ARGS="$ARGS --last-rev ${INPUTS_LAST_REV}"
         fi
 
-        if [[ "${{ inputs.force }}" == "true" ]]; then
+        if [[ "${INPUTS_FORCE}" == "true" ]]; then
           ARGS="$ARGS --force"
         fi
 
         # Always ignore noop for migrate
-        if [[ "${{ inputs.dry-run }}" != "true" ]]; then
+        if [[ "${INPUTS_DRY_RUN}" != "true" ]]; then
           ARGS="$ARGS --ignore-noop"
         fi
 
         # Extra args
-        if [[ -n "${{ inputs.extra-args }}" ]]; then
-          ARGS="$ARGS ${{ inputs.extra-args }}"
+        if [[ -n "${INPUTS_EXTRA_ARGS}" ]]; then
+          ARGS="$ARGS ${INPUTS_EXTRA_ARGS}"
         fi
 
         echo "args=$ARGS" >> "$GITHUB_OUTPUT"
+      env:
+        INPUTS_DESTINATION_URL: ${{ inputs.destination-url }}
+        INPUTS_INIT_HISTORY: ${{ inputs.init-history }}
+        INPUTS_LAST_REV: ${{ inputs.last-rev }}
+        INPUTS_FORCE: ${{ inputs.force }}
+        INPUTS_DRY_RUN: ${{ inputs.dry-run }}
+        INPUTS_EXTRA_ARGS: ${{ inputs.extra-args }}
 
     - name: Run Copybara (validate)
       if: inputs.dry-run == 'true'
@@ -179,9 +199,12 @@ runs:
       run: |
         echo "::group::Running Copybara validate"
         java -jar /tmp/copybara_deploy.jar validate \
-          "${{ inputs.config-file }}" \
-          "${{ inputs.workflow }}"
+          "${INPUTS_CONFIG_FILE}" \
+          "${INPUTS_WORKFLOW}"
         echo "::endgroup::"
+      env:
+        INPUTS_CONFIG_FILE: ${{ inputs.config-file }}
+        INPUTS_WORKFLOW: ${{ inputs.workflow }}
 
     - name: Run Copybara (migrate)
       if: inputs.dry-run != 'true'
@@ -189,10 +212,14 @@ runs:
       run: |
         echo "::group::Running Copybara migrate"
         java -jar /tmp/copybara_deploy.jar migrate \
-          "${{ inputs.config-file }}" \
-          "${{ inputs.workflow }}" \
-          ${{ steps.args.outputs.args }}
+          "${INPUTS_CONFIG_FILE}" \
+          "${INPUTS_WORKFLOW}" \
+          ${STEPS_ARGS_OUTPUTS_ARGS}
         echo "::endgroup::"
+      env:
+        INPUTS_CONFIG_FILE: ${{ inputs.config-file }}
+        INPUTS_WORKFLOW: ${{ inputs.workflow }}
+        STEPS_ARGS_OUTPUTS_ARGS: ${{ steps.args.outputs.args }}
 
     - name: Cleanup SSH key
       if: always() && inputs.ssh-key != ''

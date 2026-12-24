@@ -71,8 +71,11 @@ runs:
       shell: bash
       run: |
         mkdir -p pkg/DEBIAN pkg/usr/bin
-        cp "${{ inputs.binary-path }}" "pkg/usr/bin/${{ inputs.binary-name }}"
-        chmod 755 "pkg/usr/bin/${{ inputs.binary-name }}"
+        cp "${INPUTS_BINARY_PATH}" "pkg/usr/bin/${INPUTS_BINARY_NAME}"
+        chmod 755 "pkg/usr/bin/${INPUTS_BINARY_NAME}"
+      env:
+        INPUTS_BINARY_PATH: ${{ inputs.binary-path }}
+        INPUTS_BINARY_NAME: ${{ inputs.binary-name }}
 
     - name: Generate control file
       shell: bash

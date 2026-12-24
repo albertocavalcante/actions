@@ -94,7 +94,9 @@ runs:
       shell: bash
       run: |
         mkdir -p rpmbuild/{BUILD,RPMS,SOURCES,SPECS,SRPMS}
-        cp "${{ inputs.binary-path }}" rpmbuild/SOURCES/
+        cp "${INPUTS_BINARY_PATH}" rpmbuild/SOURCES/
+      env:
+        INPUTS_BINARY_PATH: ${{ inputs.binary-path }}
 
     - name: Generate spec file
       shell: bash
