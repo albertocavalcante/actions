@@ -53,10 +53,10 @@ runs:
       run: |
         SHORT_SHA=$(git rev-parse --short HEAD)
         FULL_SHA=$(git rev-parse HEAD)
-        
+
         echo "short-sha=$SHORT_SHA" >> "$GITHUB_OUTPUT"
         echo "full-sha=$FULL_SHA" >> "$GITHUB_OUTPUT"
-        
+
         # Force build if requested
         if [[ "$FORCE" == "true" ]]; then
           echo "should-build=true" >> "$GITHUB_OUTPUT"
@@ -65,7 +65,7 @@ runs:
           echo "::notice::Force build requested"
           exit 0
         fi
-        
+
         # Check if tag exists
         if git rev-parse "$TAG_NAME" >/dev/null 2>&1; then
           echo "tag-exists=true" >> "$GITHUB_OUTPUT"

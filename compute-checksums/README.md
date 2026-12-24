@@ -90,22 +90,22 @@ A lightweight GitHub Action to compute SHA256 (or other) checksums for local fil
 
 ## Inputs
 
-| Input | Required | Default | Description |
-|-------|----------|---------|-------------|
-| `files` | No | - | Glob pattern(s) for local files |
-| `urls` | No | - | JSON array of URLs to download |
-| `url-map` | No | - | JSON object mapping identifiers to URLs |
-| `read-sha256-files` | No | `true` | Read existing `.sha256` files if available |
-| `algorithm` | No | `sha256` | Hash algorithm (sha256, sha512, md5) |
+| Input               | Required | Default  | Description                                |
+| ------------------- | -------- | -------- | ------------------------------------------ |
+| `files`             | No       | -        | Glob pattern(s) for local files            |
+| `urls`              | No       | -        | JSON array of URLs to download             |
+| `url-map`           | No       | -        | JSON object mapping identifiers to URLs    |
+| `read-sha256-files` | No       | `true`   | Read existing `.sha256` files if available |
+| `algorithm`         | No       | `sha256` | Hash algorithm (sha256, sha512, md5)       |
 
 At least one of `files`, `urls`, or `url-map` must be provided.
 
 ## Outputs
 
-| Output | Description |
-|--------|-------------|
-| `checksums` | JSON object mapping filename/identifier to checksum |
-| `checksums-file` | Path to checksums.json file |
+| Output           | Description                                           |
+| ---------------- | ----------------------------------------------------- |
+| `checksums`      | JSON object mapping filename/identifier to checksum   |
+| `checksums-file` | Path to checksums.json file                           |
 | `checksums-list` | Newline-separated list in `checksum  filename` format |
 
 ## Output Formats
@@ -134,6 +134,7 @@ When `read-sha256-files` is enabled (default), the action will:
 2. For URLs: Fetch `{url}.sha256` from the server
 
 If a `.sha256` file exists and contains a valid hash, it will be used instead of computing the hash. This is useful when:
+
 - Release workflows already generate `.sha256` files
 - You want to avoid re-downloading large files
 

@@ -18,7 +18,6 @@ Generates beautiful, structured release notes for multi-platform releases.
     project-name: my-project
     project-description: "A tool for doing things"
     is-prerelease: ${{ contains(github.ref_name, '-') }}
-
 # Outputs: release-notes, assets-json, checksums-json, homebrew-assets
 ```
 
@@ -61,7 +60,6 @@ Create Debian packages (.deb) from binary artifacts.
     maintainer: "Your Name <email@example.com>"
     description: "My awesome CLI tool"
     homepage: https://github.com/owner/myapp
-
 # Outputs: deb-file, deb-name, sha256
 ```
 
@@ -83,7 +81,6 @@ Create RPM packages from binary artifacts.
     description: "A tool for doing things"
     license: MIT
     url: https://github.com/owner/myapp
-
 # Outputs: rpm-file, rpm-name, sha256
 ```
 
@@ -96,9 +93,8 @@ Check if there are new commits since the last nightly build.
   id: check
   uses: albertocavalcante/actions/check-nightly-changes@main
   with:
-    tag-name: nightly  # optional, defaults to 'nightly'
+    tag-name: nightly # optional, defaults to 'nightly'
     force: ${{ github.event.inputs.force }}
-
 # Outputs: should-build, short-sha, full-sha, commits-since, tag-exists
 ```
 
@@ -115,7 +111,6 @@ Compute SHA256 checksums for local files or remote URLs.
     # Or use url-map for remote files:
     # url-map: |
     #   {"darwin-arm64": "https://example.com/app-darwin-arm64.tar.gz"}
-
 # Output: {"filename.tar.gz": "sha256hash...", ...}
 ```
 
@@ -151,12 +146,12 @@ jobs:
       # cargo-args: "--features foo"
       # artifact-retention-days: 7
       # timeout-minutes: 30
-
 # Produces artifacts: binary-linux-amd64, binary-linux-aarch64, etc.
 # Each contains: myapp-{platform}.tar.gz and myapp-{platform}.tar.gz.sha256
 ```
 
 **Supported platforms:**
+
 - `linux-amd64` - x86_64-unknown-linux-gnu
 - `linux-aarch64` - aarch64-unknown-linux-gnu (cross-compiled)
 - `linux-amd64-musl` - x86_64-unknown-linux-musl (static binary)
@@ -183,12 +178,12 @@ jobs:
       # artifact-prefix: "binary"       # prefix for artifact names
       # artifact-retention-days: 7
       # timeout-minutes: 15
-
 # Produces artifacts: binary-linux-amd64, binary-linux-arm64, etc.
 # Each contains: myapp-{platform}.tar.gz/.zip and .sha256
 ```
 
 **Supported platforms:**
+
 - `linux-amd64` - Linux x86_64
 - `linux-arm64` - Linux ARM64
 - `darwin-arm64` - macOS Apple Silicon
