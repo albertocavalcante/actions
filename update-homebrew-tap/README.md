@@ -79,35 +79,35 @@ Automatically update a Homebrew formula in a tap repository when you publish a n
 
 ## Inputs
 
-| Input | Required | Default | Description |
-|-------|----------|---------|-------------|
-| `tap-repo` | Yes | - | Target Homebrew tap repository (owner/repo) |
-| `formula-name` | Yes | - | Formula name (e.g., `myapp`) |
-| `version` | Yes | - | Release version (e.g., `v1.0.0`) |
-| `assets` | Yes | - | JSON object mapping platforms to asset URLs |
-| `github-token` | Yes | - | Token with write access to tap repo |
-| `template` | No | - | Path to custom formula template |
-| `template-inline` | No | - | Inline template content |
-| `branch` | No | `main` | Target branch in tap repo |
-| `formula-path` | No | `Formula/{name}.rb` | Path to formula file |
-| `commit-message` | No | `Update {name} to {version}` | Custom commit message |
-| `dry-run` | No | `false` | Preview without committing |
-| `description` | No | `{name} binary` | Formula description |
-| `homepage` | No | - | Project homepage URL |
-| `license` | No | `MIT` | License identifier |
-| `binary-name` | No | `{formula-name}` | Binary name if different |
-| `git-user-name` | No | `github-actions[bot]` | Git committer name |
-| `git-user-email` | No | `41898282+github-actions[bot]@users.noreply.github.com` | Git committer email |
-| `private-repo` | No | `false` | Set to `true` for private GitHub repos (uses GitHubPrivateRepositoryReleaseDownloadStrategy) |
+| Input             | Required | Default                                                 | Description                                                                                  |
+| ----------------- | -------- | ------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `tap-repo`        | Yes      | -                                                       | Target Homebrew tap repository (owner/repo)                                                  |
+| `formula-name`    | Yes      | -                                                       | Formula name (e.g., `myapp`)                                                                 |
+| `version`         | Yes      | -                                                       | Release version (e.g., `v1.0.0`)                                                             |
+| `assets`          | Yes      | -                                                       | JSON object mapping platforms to asset URLs                                                  |
+| `github-token`    | Yes      | -                                                       | Token with write access to tap repo                                                          |
+| `template`        | No       | -                                                       | Path to custom formula template                                                              |
+| `template-inline` | No       | -                                                       | Inline template content                                                                      |
+| `branch`          | No       | `main`                                                  | Target branch in tap repo                                                                    |
+| `formula-path`    | No       | `Formula/{name}.rb`                                     | Path to formula file                                                                         |
+| `commit-message`  | No       | `Update {name} to {version}`                            | Custom commit message                                                                        |
+| `dry-run`         | No       | `false`                                                 | Preview without committing                                                                   |
+| `description`     | No       | `{name} binary`                                         | Formula description                                                                          |
+| `homepage`        | No       | -                                                       | Project homepage URL                                                                         |
+| `license`         | No       | `MIT`                                                   | License identifier                                                                           |
+| `binary-name`     | No       | `{formula-name}`                                        | Binary name if different                                                                     |
+| `git-user-name`   | No       | `github-actions[bot]`                                   | Git committer name                                                                           |
+| `git-user-email`  | No       | `41898282+github-actions[bot]@users.noreply.github.com` | Git committer email                                                                          |
+| `private-repo`    | No       | `false`                                                 | Set to `true` for private GitHub repos (uses GitHubPrivateRepositoryReleaseDownloadStrategy) |
 
 ## Outputs
 
-| Output | Description |
-|--------|-------------|
-| `formula-content` | Generated formula content |
-| `formula-path` | Path to formula in tap repo |
-| `commit-sha` | SHA of the commit |
-| `commit-url` | URL to the commit |
+| Output            | Description                 |
+| ----------------- | --------------------------- |
+| `formula-content` | Generated formula content   |
+| `formula-path`    | Path to formula in tap repo |
+| `commit-sha`      | SHA of the commit           |
+| `commit-url`      | URL to the commit           |
 
 ## Assets JSON Format
 
@@ -126,6 +126,7 @@ The `assets` input accepts a JSON object mapping platform identifiers to asset i
 ```
 
 **Platform identifiers:**
+
 - `darwin-arm64` / `macos-arm64` - macOS Apple Silicon
 - `darwin-x64` / `darwin-amd64` / `macos-x64` - macOS Intel
 - `linux-arm64` / `linux-aarch64` - Linux ARM64

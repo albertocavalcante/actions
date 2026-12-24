@@ -81,6 +81,7 @@ chore: update dependencies
 ### ghalint
 
 Enforces best practices for GitHub Actions workflows:
+
 - Jobs must have explicit permissions
 - Jobs must have timeout
 - Secrets should be passed explicitly
@@ -110,6 +111,7 @@ pinact run -u -c tools/lint/pinact.yaml
 ```
 
 **Example of properly pinned action:**
+
 ```yaml
 # Good - pinned to SHA with version comment
 - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2

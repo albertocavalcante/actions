@@ -72,29 +72,29 @@ Run [Google Copybara](https://github.com/google/copybara) to transform and sync 
 
 ## Inputs
 
-| Input | Description | Required | Default |
-|-------|-------------|----------|--------|
-| `version` | Copybara release version | No | `20251215` |
-| `config-file` | Path to copy.bara.sky | **Yes** | - |
-| `workflow` | Workflow name in config | **Yes** | - |
-| `destination-url` | Git destination URL override | No | - |
-| `init-history` | First-time sync flag | No | `false` |
-| `last-rev` | Starting revision SHA | No | - |
-| `force` | Force push (dangerous) | No | `false` |
-| `dry-run` | Validate only | No | `false` |
-| `git-token` | GitHub token for HTTPS auth | No* | - |
-| `ssh-key` | SSH private key for auth | No* | - |
-| `git-user-name` | Committer name | No | `github-actions[bot]` |
-| `git-user-email` | Committer email | No | `github-actions[bot]@users.noreply.github.com` |
-| `java-version` | Java version | No | `21` |
-| `extra-args` | Additional Copybara args | No | - |
+| Input             | Description                  | Required | Default                                        |
+| ----------------- | ---------------------------- | -------- | ---------------------------------------------- |
+| `version`         | Copybara release version     | No       | `20251215`                                     |
+| `config-file`     | Path to copy.bara.sky        | **Yes**  | -                                              |
+| `workflow`        | Workflow name in config      | **Yes**  | -                                              |
+| `destination-url` | Git destination URL override | No       | -                                              |
+| `init-history`    | First-time sync flag         | No       | `false`                                        |
+| `last-rev`        | Starting revision SHA        | No       | -                                              |
+| `force`           | Force push (dangerous)       | No       | `false`                                        |
+| `dry-run`         | Validate only                | No       | `false`                                        |
+| `git-token`       | GitHub token for HTTPS auth  | No*      | -                                              |
+| `ssh-key`         | SSH private key for auth     | No*      | -                                              |
+| `git-user-name`   | Committer name               | No       | `github-actions[bot]`                          |
+| `git-user-email`  | Committer email              | No       | `github-actions[bot]@users.noreply.github.com` |
+| `java-version`    | Java version                 | No       | `21`                                           |
+| `extra-args`      | Additional Copybara args     | No       | -                                              |
 
 \* Either `git-token` or `ssh-key` must be provided.
 
 ## Outputs
 
-| Output | Description |
-|--------|-------------|
+| Output         | Description                   |
+| -------------- | ----------------------------- |
 | `copybara-jar` | Path to the Copybara JAR file |
 
 ## Authentication

@@ -69,18 +69,23 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@7a3fe6cf4cb3a834922a1244abfce67bcef6a0c5 # v6.2.0
         with:
-          go-version: "1.25.x"
+          # ghalint v1.6.0 and pinact v5.0.2 require Go 1.27.3 or newer.
+          go-version: "1.27.x"
 
       - name: Install linters
+        # Exact versions: `@latest` broke this job when ghalint raised its Go
+        # requirement, and `pinact/cmd/pinact@latest` resolves to the old v1 module.
         run: |
-          go install github.com/suzuki-shunsuke/ghalint/cmd/ghalint@latest
-          go install github.com/suzuki-shunsuke/pinact/cmd/pinact@latest
+          go install github.com/suzuki-shunsuke/ghalint/cmd/ghalint@v1.6.0
+          go install github.com/suzuki-shunsuke/pinact/v5/cmd/pinact@v5.0.2
 
       - name: Run ghalint
         run: ghalint run -c tools/lint/ghalint.yaml
 
       - name: Verify pinned actions
-        run: pinact run --verify -c tools/lint/pinact.yaml
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: pinact run -c tools/lint/pinact.yaml --check --verify-comment
 
   build:
     runs-on: ubuntu-24.04
