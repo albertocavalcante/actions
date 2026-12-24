@@ -21,6 +21,8 @@ updates:
       github-actions:
         patterns:
           - "*"
+    cooldown:
+      default-days: 7
 
   # npm dependencies for release-notes action
   - package-ecosystem: "npm"
@@ -39,3 +41,5 @@ updates:
       npm-deps:
         patterns:
           - "*"
+    cooldown:
+      default-days: 7

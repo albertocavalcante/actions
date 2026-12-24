@@ -111,7 +111,7 @@ jobs:
           persist-credentials: false
 
       - name: Set up Rust
-        uses: dtolnay/rust-toolchain@56f84321dbccf38fb67ce29ab63e4754056677e0 # stable
+        uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # v1
         with:
           toolchain: ${{ inputs.rust-version }}
           targets: ${{ matrix.target }}
@@ -144,9 +144,14 @@ jobs:
 
       - name: Build release binary
         working-directory: ${{ inputs.working-directory }}
-        run: cargo build --release --target ${{ matrix.target }} ${{ inputs.cargo-args }}
+        # bash on every OS (Windows defaults to pwsh) so CARGO_ARGS word-splits as before
+        shell: bash
+        # CARGO_ARGS is deliberately unquoted: it is a list of extra cargo flags
+        run: cargo build --release --target "${MATRIX_TARGET}" ${CARGO_ARGS}
         env:
           CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER: aarch64-linux-gnu-gcc
+          MATRIX_TARGET: ${{ matrix.target }}
+          CARGO_ARGS: ${{ inputs.cargo-args }}
 
       - name: Prepare artifact (Unix)
         if: runner.os != 'Windows'
@@ -155,9 +160,10 @@ jobs:
           BINARY_NAME: ${{ inputs.binary-name }}
           TARGET: ${{ matrix.target }}
           PLATFORM_NAME: ${{ matrix.name }}
+          WORKING_DIRECTORY: ${{ inputs.working-directory }}
         run: |
           mkdir -p dist
-          cp "${{ inputs.working-directory }}/target/${TARGET}/release/${BINARY_NAME}" dist/
+          cp "${WORKING_DIRECTORY}/target/${TARGET}/release/${BINARY_NAME}" dist/
           cd dist
           tar -czvf "${BINARY_NAME}-${PLATFORM_NAME}.tar.gz" "${BINARY_NAME}"
           shasum -a 256 "${BINARY_NAME}-${PLATFORM_NAME}.tar.gz" > "${BINARY_NAME}-${PLATFORM_NAME}.tar.gz.sha256"
@@ -170,9 +176,10 @@ jobs:
           BINARY_NAME: ${{ inputs.binary-name }}
           TARGET: ${{ matrix.target }}
           PLATFORM_NAME: ${{ matrix.name }}
+          WORKING_DIRECTORY: ${{ inputs.working-directory }}
         run: |
           New-Item -ItemType Directory -Force -Path dist
-          Copy-Item "${{ inputs.working-directory }}/target/$env:TARGET/release/$env:BINARY_NAME.exe" -Destination "dist/"
+          Copy-Item "$env:WORKING_DIRECTORY/target/$env:TARGET/release/$env:BINARY_NAME.exe" -Destination "dist/"
           Set-Location dist
           Compress-Archive -Path "$env:BINARY_NAME.exe" -DestinationPath "$env:BINARY_NAME-$env:PLATFORM_NAME.zip"
           $hash = (Get-FileHash -Algorithm SHA256 "$env:BINARY_NAME-$env:PLATFORM_NAME.zip").Hash.ToLower()
